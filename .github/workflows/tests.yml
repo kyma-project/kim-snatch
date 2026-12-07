@@ -50,13 +50,6 @@ jobs:
           name: "test-output"
           path: "test-output.txt"
 
-      - name: coveralls github action
-        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329  # v2.3.8
-        with:
-          format: golang
-          file: ./cover.out
-          fail-on-error: false
-
       - name: Generate summary
         if: success() || failure()
         run: |
