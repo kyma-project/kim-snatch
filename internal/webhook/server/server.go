@@ -77,6 +77,10 @@ type Options struct {
 	WebhookMux *http.ServeMux
 
 	Callback func(tls.Certificate)
+
+	// Timeouts are the request deadlines of the HTTP server.
+	// Zero values fall back to the httpserver defaults.
+	Timeouts httpserver.Timeouts
 }
 
 // NewServer constructs a new webhook.Server from the provided options.
@@ -225,7 +229,7 @@ func (s *DefaultServer) Start(ctx context.Context) error {
 
 	log.Info("Serving webhook server", "host", s.Options.Host, "port", s.Options.Port)
 
-	srv := httpserver.New(s.webhookMux)
+	srv := httpserver.New(s.webhookMux, s.Options.Timeouts)
 
 	idleConnsClosed := make(chan struct{})
 	go func() {
