@@ -11,8 +11,8 @@ import (
 	"github.com/kyma-project/kim-snatch/internal/httpserver"
 )
 
-func TestNewSetsTimeouts(t *testing.T) {
-	srv := httpserver.New(http.NewServeMux())
+func TestNewSetsDefaultTimeouts(t *testing.T) {
+	srv := httpserver.New(http.NewServeMux(), httpserver.Timeouts{})
 
 	if srv.ReadTimeout <= 0 {
 		t.Error("ReadTimeout must be set")
@@ -29,14 +29,37 @@ func TestNewSetsTimeouts(t *testing.T) {
 	}
 }
 
+func TestNewAppliesConfiguredTimeouts(t *testing.T) {
+	srv := httpserver.New(http.NewServeMux(), httpserver.Timeouts{ReadTimeout: 20 * time.Second, WriteTimeout: 25 * time.Second})
+
+	if srv.ReadTimeout != 20*time.Second || srv.WriteTimeout != 25*time.Second {
+		t.Errorf("configured timeouts not applied: read=%v write=%v", srv.ReadTimeout, srv.WriteTimeout)
+	}
+}
+
+func TestNewNeverDisablesTimeouts(t *testing.T) {
+	srv := httpserver.New(http.NewServeMux(), httpserver.Timeouts{ReadTimeout: -1, WriteTimeout: -1})
+
+	if srv.ReadTimeout != httpserver.DefaultReadTimeout || srv.WriteTimeout != httpserver.DefaultWriteTimeout {
+		t.Errorf("non-positive timeouts must fall back to defaults: read=%v write=%v", srv.ReadTimeout, srv.WriteTimeout)
+	}
+}
+
+func TestReadHeaderTimeoutNeverExceedsReadTimeout(t *testing.T) {
+	srv := httpserver.New(http.NewServeMux(), httpserver.Timeouts{ReadTimeout: 3 * time.Second})
+
+	if srv.ReadHeaderTimeout > srv.ReadTimeout {
+		t.Errorf("ReadHeaderTimeout %v exceeds ReadTimeout %v", srv.ReadHeaderTimeout, srv.ReadTimeout)
+	}
+}
+
 // TestSlowBodyConnectionIsSevered verifies a client that sends valid headers and
 // then drips (or stops sending) the body is disconnected once ReadTimeout elapses.
 func TestSlowBodyConnectionIsSevered(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.ReadAll(r.Body)
 	})
-	srv := httpserver.New(handler)
-	srv.ReadTimeout = 300 * time.Millisecond // shortened to keep the test fast
+	srv := httpserver.New(handler, httpserver.Timeouts{ReadTimeout: 300 * time.Millisecond}) // shortened to keep the test fast
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

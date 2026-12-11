@@ -37,6 +37,17 @@ KIM Snatch uses its configured webhook to implement a custom scheduling policy. 
 KIM Snatch does not manage Certificate/Issuer lifecycle.
 For more information, see the Gardener documentation: [Certificate Management](https://github.com/gardener/cert-management).
 
+## Webhook Server Timeouts
+
+To protect against clients that hold connections open by sending request bodies very slowly, the webhook server enforces request deadlines. You can adjust them with the following Deployment arguments:
+
+| Argument | Default | Description |
+|---|---|---|
+| `--webhook-read-timeout` | `15s` | Maximum duration for reading an entire request, including the body. Keep it above the `timeoutSeconds` of the webhook (10s by default), otherwise valid admission requests can be cut off. |
+| `--webhook-write-timeout` | `30s` | Maximum duration for writing a response. 30s is the maximum `timeoutSeconds` the API server allows. |
+
+Values must be positive durations, for example `20s`. Zero or negative values are rejected at startup, because they would disable the protection.
+
 ## Monitoring KIM Snatch Health
 
 To ensure KIM Snatch is healthy, monitor the following key functions: 

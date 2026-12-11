@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"time"
 
 	"github.com/kyma-project/kim-snatch/internal/metrics"
 
@@ -43,6 +44,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
+	"github.com/kyma-project/kim-snatch/internal/httpserver"
 	"github.com/kyma-project/kim-snatch/internal/webhook/callback"
 	webhook "github.com/kyma-project/kim-snatch/internal/webhook/server"
 	webhookcorev1 "github.com/kyma-project/kim-snatch/internal/webhook/v1"
@@ -54,6 +56,8 @@ const (
 	certificateAuthorityName = "ca.crt"
 	flagWebhookConfigName    = "webhook-cfg-name"
 	flagKymaWorkerPoolName   = "kyma-worker-pool-name"
+	flagWebhookReadTimeout   = "webhook-read-timeout"
+	flagWebhookWriteTimeout  = "webhook-write-timeout"
 	patchFieldManagerName    = "snatch"
 	webhookServerKeyName     = "tls.key"
 	webhookServerCertName    = "tls.crt"
@@ -81,6 +85,7 @@ func main() {
 
 	var mWhCfgName string
 	var kymaWorkerPoolName string
+	var webhookTimeouts httpserver.Timeouts
 
 	flag.StringVar(&metricsAddr, "metrics-bind-address", ":8080", "The address the metrics endpoint binds to. "+
 		"Use :8443 for HTTPS or :8080 for HTTP, or leave as 0 to disable the metrics service.")
@@ -92,6 +97,10 @@ func main() {
 	// webhook flags
 	flag.StringVar(&mWhCfgName, flagWebhookConfigName, "", "The name of the mutating webhook configuration to be updated.")
 	flag.StringVar(&kymaWorkerPoolName, flagKymaWorkerPoolName, "", "The name of the workerpool the kyma components will be scheduled on.")
+	flag.DurationVar(&webhookTimeouts.ReadTimeout, flagWebhookReadTimeout, httpserver.DefaultReadTimeout,
+		"The maximum duration for reading an entire webhook request, including the body. Must be positive.")
+	flag.DurationVar(&webhookTimeouts.WriteTimeout, flagWebhookWriteTimeout, httpserver.DefaultWriteTimeout,
+		"The maximum duration for writing a webhook response. Must be positive.")
 
 	opts := zap.Options{
 		Development: true,
@@ -106,6 +115,20 @@ func main() {
 	} {
 		if pair[1] == "" {
 			logger.Error(errInvalidArgument, pair[0], pair[0])
+			os.Exit(1)
+		}
+	}
+
+	// timeouts must stay enabled, otherwise slow-body clients can hold connections indefinitely
+	for _, pair := range []struct {
+		name  string
+		value time.Duration
+	}{
+		{flagWebhookReadTimeout, webhookTimeouts.ReadTimeout},
+		{flagWebhookWriteTimeout, webhookTimeouts.WriteTimeout},
+	} {
+		if pair.value <= 0 {
+			logger.Error(errInvalidArgument, pair.name, "must be a positive duration")
 			os.Exit(1)
 		}
 	}
@@ -147,6 +170,7 @@ func main() {
 		CertDir:  certDir,
 		KeyName:  webhookServerKeyName,
 		CertName: webhookServerCertName,
+		Timeouts: webhookTimeouts,
 		Callback: func(cert tls.Certificate) {
 			// read regenerated certificate
 			certPath := path.Join(certDir, certificateAuthorityName)
