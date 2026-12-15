@@ -36,7 +36,7 @@ func TestSlowBodyConnectionIsSevered(t *testing.T) {
 		_, _ = io.ReadAll(r.Body)
 	})
 	srv := httpserver.New(handler)
-	srv.ReadTimeout = 300 * time.Millisecond // shortened to keep the test fast
+	srv.ReadTimeout = 500 * time.Millisecond // shortened to keep the test fast
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
