@@ -12,6 +12,8 @@ rules:
   - list
 - apiGroups:
   - admissionregistration.k8s.io
+  resourceNames:
+  - mutating-webhook-configuration
   resources:
   - mutatingwebhookconfigurations
   verbs:
