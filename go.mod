@@ -26,22 +26,22 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/fxamacker/cbor/v2 v2.9.6 // indirect
 	github.com/go-logr/zapr v1.3.0 // indirect
-	github.com/go-openapi/core/json v0.0.5 // indirect
-	github.com/go-openapi/go-yaml v0.0.8 // indirect
-	github.com/go-openapi/jsonpointer v1.0.4 // indirect
-	github.com/go-openapi/jsonreference v1.0.4 // indirect
-	github.com/go-openapi/swag v0.31.0 // indirect
-	github.com/go-openapi/swag/cmdutils v0.31.0 // indirect
-	github.com/go-openapi/swag/conv v0.31.0 // indirect
-	github.com/go-openapi/swag/fileutils v0.31.0 // indirect
-	github.com/go-openapi/swag/jsonutils v0.31.0 // indirect
-	github.com/go-openapi/swag/loading v0.31.0 // indirect
-	github.com/go-openapi/swag/mangling v0.31.0 // indirect
-	github.com/go-openapi/swag/netutils v0.31.0 // indirect
-	github.com/go-openapi/swag/pools v0.31.0 // indirect
-	github.com/go-openapi/swag/stringutils v0.31.0 // indirect
-	github.com/go-openapi/swag/typeutils v0.31.0 // indirect
-	github.com/go-openapi/swag/yamlutils v0.31.0 // indirect
+	github.com/go-openapi/core/json v0.0.6 // indirect
+	github.com/go-openapi/go-yaml v0.2.1 // indirect
+	github.com/go-openapi/jsonpointer v1.0.6 // indirect
+	github.com/go-openapi/jsonreference v1.0.5 // indirect
+	github.com/go-openapi/swag v0.33.0 // indirect
+	github.com/go-openapi/swag/cmdutils v0.33.0 // indirect
+	github.com/go-openapi/swag/conv v0.33.0 // indirect
+	github.com/go-openapi/swag/fileutils v0.33.0 // indirect
+	github.com/go-openapi/swag/jsonutils v0.33.0 // indirect
+	github.com/go-openapi/swag/loading v0.33.0 // indirect
+	github.com/go-openapi/swag/mangling v0.33.0 // indirect
+	github.com/go-openapi/swag/netutils v0.33.0 // indirect
+	github.com/go-openapi/swag/pools v0.33.0 // indirect
+	github.com/go-openapi/swag/stringutils v0.33.0 // indirect
+	github.com/go-openapi/swag/typeutils v0.33.0 // indirect
+	github.com/go-openapi/swag/yamlutils v0.33.0 // indirect
 	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
 	github.com/google/gnostic-models v0.7.3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
